@@ -1,6 +1,6 @@
 # Sổ tay của mình
 
-Web cá nhân gộp việc cần làm, thói quen, chi tiêu, cảm xúc, nhật ký và lịch vào một chỗ. Ý tưởng từ [bài viết của @studywmei](https://www.threads.com/@studywmei/post/Dg7JZDYj2yW).
+Web cá nhân gộp các cuốn sổ ghi chép, việc cần làm, thói quen, chi tiêu, cảm xúc, nhật ký và lịch vào một chỗ. Ý tưởng từ [bài viết của @studywmei](https://www.threads.com/@studywmei/post/Dg7JZDYj2yW), giao diện kệ sổ tham khảo app [Nostie](https://apps.apple.com/app/id6847521157). Hình mèo và nhãn dán được vẽ riêng cho web này.
 
 ## Đưa lên GitHub Pages
 
@@ -20,4 +20,4 @@ Dữ liệu chỉ lưu trong trình duyệt trên máy của bạn, không gửi
 
 ## Font
 
-Be Vietnam Pro, giấy phép SIL Open Font License (xem `fonts/LICENSE`).
+Be Vietnam Pro, Lora và Patrick Hand, đều theo giấy phép SIL Open Font License (xem các file `LICENSE` trong `fonts/`).

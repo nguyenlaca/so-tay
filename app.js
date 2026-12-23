@@ -5,14 +5,48 @@ const CATS = { an:['🍜','Ăn uống'], dilai:['🛵','Đi lại'], nha:['🏠'
 const EMO = ['💧','🏃','📖','😴','🧘','🥗','💊','✍️','🧹','🌱'];
 const WD = ['T2','T3','T4','T5','T6','T7','CN'];
 const TABS = [
+  ['shelf','Kệ sổ','<path d="M4 4h4v14H4zM8 4h4v14H8zM13.5 5l3.8-1 3.4 13.5-3.8 1zM3 21h18"/>'],
   ['today','Hôm nay','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>'],
   ['habits','Thói quen','<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12 3 3 5-6"/>'],
   ['money','Chi tiêu','<path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M16 14h.01"/>'],
-  ['journal','Nhật ký','<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'],
   ['cal','Lịch','<rect x="3" y="4" width="18" height="17" rx="4"/><path d="M8 2v4M16 2v4M3 10h18"/>']
 ];
 const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = { gear:svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>'), left:svg('<path d="m15 5-7 7 7 7"/>'), right:svg('<path d="m9 5 7 7-7 7"/>'), tick:svg('<path d="m5 12 5 5 9-10"/>'), eye:svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'), off:svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12ZM4 4l16 16"/>'), close:svg('<path d="M6 6l12 12M18 6 6 18"/>') };
+Object.assign(I, { find:svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'), more:svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'), mark:svg('<path d="M6 3h12v18l-6-5-6 5Z"/>'), plus:svg('<path d="M12 5v14M5 12h14"/>'), box:svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>'), smile:svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/>'), note:svg('<path d="M4 4h16v10l-6 6H4ZM20 14h-6v6"/>') });
+const COLORS = { do:['Đỏ','#8c2f39'], cam:['Cam','#b5622e'], vang:['Vàng','#c29a2b'], reu:['Rêu','#5f7038'], ngoc:['Ngọc','#1f6b68'], lam:['Lam','#2c4a78'], tim:['Tím','#5b3a70'], nau:['Nâu','#6b4a35'], hong:['Hồng','#c0727f'] };
+const PAPERS = [['line','Kẻ dòng'],['grid','Kẻ ô'],['dot','Chấm bi'],['plain','Trơn']];
+const NOTES = ['#ffe58a','#cfe8c6','#ffd0c9','#cfe3f5'];
+const TPL = [
+  ['Trang trống',''],
+  ['Việc cần làm','Việc cần làm\n☐ \n☐ \n☐ \n☐ '],
+  ['Kế hoạch ngày','Kế hoạch hôm nay\nQuan trọng nhất: \n\nSáng\n☐ \nChiều\n☐ \nTối\n☐ '],
+  ['Kế hoạch tuần','Kế hoạch tuần\nThứ Hai: \nThứ Ba: \nThứ Tư: \nThứ Năm: \nThứ Sáu: \nThứ Bảy: \nChủ Nhật: '],
+  ['Đi chợ','Đi chợ\n☐ Rau\n☐ Thịt, cá\n☐ Trứng\n☐ Trái cây\n☐ '],
+  ['Đồ mang theo','Đồ mang theo\n☐ Giấy tờ\n☐ Sạc điện thoại\n☐ Quần áo\n☐ Thuốc\n☐ '],
+  ['Công thức nấu ăn','Món: \n\nNguyên liệu\n☐ \n☐ \n\nCách làm\n1. \n2. \n3. '],
+  ['Ghi chú cuộc họp','Cuộc họp: \nNgười tham gia: \n\nNội dung\n- \n\nViệc cần làm tiếp\n☐ '],
+  ['Nhật ký chuyến đi','Chuyến đi: \nThời tiết: \n\nĐiều đáng nhớ\n- \n\nĐã ăn\n- ']
+];
+/* Hình tự vẽ: mèo mướp và nhãn dán */
+const K = '#3b2a20';
+const cat = (face, extra='') => `<svg viewBox="0 0 80 84" class="art" aria-hidden="true"><g stroke="${K}" stroke-width="2.4"><path d="M58 70c14 2 16-12 9-16" fill="none"/><path d="M24 50c-6 10-7 28-2 28h36c5 0 4-18-2-28Z" fill="#fff8ea"/><path d="M17 30 16 9l15 9a30 30 0 0 1 18 0l15-9-1 21c4 14-6 25-23 25S13 44 17 30Z" fill="#fff8ea"/></g><path d="M17.500 28 16.800 11l13 8c-2 6-6 9-12.300 9ZM36 17h8l-4 9Z" fill="#e79a4e" stroke="none"/><g stroke="${K}" stroke-width="2.2">${face}<path d="m38 40 2 2 2-2M40 42c-1 4-5 4-6 1M40 42c1 4 5 4 6 1M10 38l9 2M70 38l-9 2" /></g><g fill="#f3a9a0" stroke="none"><circle cx="25" cy="42" r="3.500"/><circle cx="55" cy="42" r="3.500"/></g>${extra}</svg>`;
+const open2 = '<path d="M30 34v3M50 34v3" stroke-width="4"/>', shut = '<path d="M27 36c2 2 5 2 7 0M46 36c2 2 5 2 7 0"/>', glad = '<path d="M27 37c1-4 6-4 7 0M46 37c1-4 6-4 7 0"/>';
+const art = (b,vb='0 0 80 80') => `<svg viewBox="${vb}" class="art" aria-hidden="true">${b}</svg>`;
+const ST = {
+  meo:['Mèo chào',cat(open2)],
+  meovui:['Mèo vui',cat(glad,`<path d="M40 70c-10-6-9-13-4-13 2 0 4 2 4 3 0-1 2-3 4-3 5 0 6 7-4 13Z" fill="#d9583f" stroke="${K}" stroke-width="2"/>`)],
+  meongu:['Mèo ngủ',cat(shut,`<path d="M66 6h8l-8 9h8M57 1h5l-5 6h5" stroke="${K}" stroke-width="2"/>`)],
+  meodoc:['Mèo đọc sách',cat(shut,`<path d="M22 60q9-3 18 2 9-5 18-2v15q-9-3-18 2-9-5-18-2ZM40 62v15" fill="#5f8fb8" stroke="${K}" stroke-width="2.200"/>`)],
+  nang:['Mặt trời',art('<g stroke="#d9683a" stroke-width="5"><circle cx="40" cy="40" r="14" fill="#f5b83d"/><path d="M40 8v9M40 63v9M8 40h9M63 40h9M17 17l7 7M56 56l7 7M17 63l7-7M56 24l7-7"/></g>')],
+  hoa:['Bông hoa',art(`<g stroke="${K}" stroke-width="2.400"><path d="M40 44v30M40 66c8 0 12-4 13-10-8 0-12 3-13 10Z" fill="#7fa65a"/><g fill="#e98a8a"><circle cx="40" cy="16" r="9"/><circle cx="54" cy="26" r="9"/><circle cx="49" cy="42" r="9"/><circle cx="31" cy="42" r="9"/><circle cx="26" cy="26" r="9"/></g><circle cx="40" cy="30" r="8" fill="#f5b83d"/></g>`)],
+  sao:['Ngôi sao',art(`<path d="m40 8 9.500 20 22 3-16 15 4 22-19.500-11L20.500 68l4-22-16-15 22-3Z" fill="#f5b83d" stroke="${K}" stroke-width="2.600"/>`)],
+  traitim:['Trái tim',art(`<path d="M40 70C10 50 8 32 14 22c7-10 21-8 26 4 5-12 19-14 26-4 6 10 4 28-26 48Z" fill="#d9583f" stroke="${K}" stroke-width="2.600"/>`)],
+  tra:['Tách trà',art(`<g stroke="${K}" stroke-width="2.600"><path d="M58 40h6c10 0 8 18-8 17" fill="none"/><path d="M14 36h45c0 20-6 30-22 30S14 56 14 36Z" fill="#8fc7b5"/><path d="M28 28c-5-6 5-8 0-15M43 28c-5-6 5-8 0-15" fill="none"/></g>`)],
+  bang:['Băng dính',art('<path d="m2 6 4-4h108l4 5-4 5 4 5-4 5H6l-4-5 4-5Z" fill="#e8b44a"/><path d="m8 18 10-12 10 12 10-12 10 12L58 6l10 12L78 6l10 12L98 6l10 12" stroke="#fff3cf" stroke-width="2.500"/>','0 0 120 24')],
+  xong:['Dấu đã xong',art('<g stroke="#c2492f" stroke-width="3"><circle cx="40" cy="40" r="33"/><circle cx="40" cy="40" r="26" stroke-width="1.800"/><path d="m27 41 9 9 18-19" stroke-width="6"/></g>')],
+  may:['Đám mây',art(`<path d="M22 60c-20 0-18-26 0-25 3-20 32-20 35 0 20-3 22 25 3 25Z" fill="#cfe3f5" stroke="${K}" stroke-width="2.600"/>`)]
+};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -36,14 +70,21 @@ const monthName = m => `Tháng ${+m.slice(5)}, ${m.slice(0,4)}`;
 const isDate = k => /^\d{4}-\d{2}-\d{2}$/.test(k) && key(parse(k)) === k;
 const arr = x => Array.isArray(x) ? x : [];
 const obj = x => x && typeof x==='object' && !Array.isArray(x) ? x : {};
+const newBook = (name,color,paper) => ({id:uid(),name,color,paper,last:'',gone:false,pages:[]});
+const lim = (n,a,b,d) => Number.isFinite(+n) ? Math.min(b,Math.max(a,+n)) : d;
+const decos = x => arr(x).filter(d=>d&&(d.t==='n'||Object.hasOwn(ST,d.v))).map(d=>({id:String(d.id||uid()),t:d.t==='n'?'n':'s',v:String(d.v||''),x:lim(d.x,0,100,50),y:lim(d.y,0,20000,80),s:lim(d.s,.5,2.5,1),c:NOTES[d.c]?+d.c:0}));
+const blankDay = () => ({mood:null,text:'',mark:false,deco:[]});
 function clean(raw){ // kiểm tra mọi dữ liệu đọc vào, kể cả file sao lưu
-  const r = obj(raw), s = { v:1, name:String(r.name||''), budget:Math.max(0,+r.budget||0), theme:['light','dark'].includes(r.theme)?r.theme:'auto', habits:[], log:{}, tx:[], days:{}, events:[], todos:[] };
+  const r = obj(raw), s = { v:1, name:String(r.name||''), budget:Math.max(0,+r.budget||0), theme:['light','dark'].includes(r.theme)?r.theme:'auto', habits:[], log:{}, tx:[], days:{}, events:[], todos:[], books:[], font:r.font==='print'?'print':'hand' };
   s.habits = arr(r.habits).filter(h=>h&&h.name).map(h=>({id:String(h.id||uid()),name:String(h.name),emoji:String(h.emoji||'🌱'),start:isDate(h.start)?h.start:today()}));
   s.tx = arr(r.tx).filter(t=>t&&+t.amount>0&&isDate(t.date)).map(t=>({id:String(t.id||uid()),type:t.type==='in'?'in':'out',amount:+t.amount,cat:Object.hasOwn(CATS,t.cat)?t.cat:'khac',note:String(t.note||''),date:t.date}));
   s.events = arr(r.events).filter(e=>e&&e.title&&isDate(e.date)).map(e=>({id:String(e.id||uid()),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',repeat:['month','year'].includes(e.repeat)?e.repeat:''}));
   s.todos = arr(r.todos).filter(t=>t&&t.text&&isDate(t.date)).map(t=>({id:String(t.id||uid()),text:String(t.text),date:t.date,done:!!t.done}));
   for (const [k,v] of Object.entries(obj(r.log))) if (isDate(k)) s.log[k] = arr(v).map(String);
-  for (const [k,v] of Object.entries(obj(r.days))) if (isDate(k)) { const d=obj(v); s.days[k] = {mood:MOODS[d.mood]?+d.mood:null,text:String(d.text||'')}; }
+  for (const [k,v] of Object.entries(obj(r.days))) if (isDate(k)) { const d=obj(v); s.days[k] = {mood:MOODS[d.mood]?+d.mood:null,text:String(d.text||''),mark:!!d.mark,deco:decos(d.deco)}; }
+  s.books = arr(r.books).filter(b=>b&&b.id&&b.name).map(b=>({id:String(b.id),name:String(b.name),color:Object.hasOwn(COLORS,b.color)?b.color:'do',paper:PAPERS.some(p=>p[0]===b.paper)?b.paper:'line',last:String(b.last||''),gone:!!b.gone&&b.id!=='nk',pages:arr(b.pages).filter(p=>p&&isDate(p.date)).map(p=>({id:String(p.id||uid()),text:String(p.text||''),date:p.date,time:/^\d{2}:\d{2}$/.test(p.time)?p.time:'',mark:!!p.mark,deco:decos(p.deco)}))}));
+  if (!Array.isArray(r.books)) s.books.push(newBook('Ghi chú','ngoc','line'),newBook('Kế hoạch','vang','grid'));
+  if (!s.books.some(b=>b.id==='nk')) s.books.unshift({...newBook('Nhật ký','do','line'),id:'nk'});
   return s;
 }
 let S;
@@ -51,9 +92,31 @@ try { S = clean(JSON.parse(localStorage.getItem(KEY)) || {habits:[{id:'nuoc',nam
 catch { S = clean({}); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { toast('Không lưu được. Bộ nhớ trình duyệt đầy hoặc đang ở chế độ ẩn danh.'); return false; } }
 
-let tab = 'today', day = today(), jday = today(), month = today().slice(0,7), week = 0, seen = today();
+let tab = 'shelf', from = 'shelf', pg = {b:'nk',k:today()}, day = today(), month = today().slice(0,7), week = 0, seen = today();
 const done = (id,k) => (S.log[k]||[]).includes(id);
 function streak(id){ let k = today(), n = 0; if (!done(id,k)) k = add(k,-1); while (done(id,k)) { n++; k = add(k,-1); } return n; }
+/* Sổ và trang. Sổ "nk" là nhật ký: mỗi ngày một trang, nằm trong S.days */
+const book = id => S.books.find(b=>b.id===id);
+const has = p => !!p && !!(p.text.trim() || p.deco.length);
+const dayPages = () => Object.keys(S.days).filter(k=>has(S.days[k])).sort();
+const page = make => pg.b==='nk' ? S.days[pg.k] || (make ? S.days[pg.k] = blankDay() : blankDay()) : book(pg.b).pages.find(p=>p.id===pg.k);
+const wroteOn = k => [...(has(S.days[k])?[['nk',k,S.days[k]]]:[]), ...S.books.filter(b=>!b.gone).flatMap(b=>b.pages.filter(p=>p.date===k&&has(p)).map(p=>[b.id,p.id,p]))];
+const wrote = k => wroteOn(k).length>0;
+function writeStreak(){ let k = today(), n = 0; if (!wrote(k)) k = add(k,-1); while (wrote(k)) { n++; k = add(k,-1); } return n; }
+const allPages = () => [...dayPages().map(k=>['nk',k,S.days[k]]), ...S.books.filter(b=>!b.gone).flatMap(b=>b.pages.filter(has).map(p=>[b.id,p.id,p]))];
+function addPage(b,text=''){ const d = new Date(), p = {id:uid(),text,date:today(),time:`${pad(d.getHours())}:${pad(d.getMinutes())}`,mark:false,deco:[]}; b.pages.push(p); return p.id; }
+function openPage(b,k){
+  const x = book(b);
+  if (b==='nk') k ||= today();
+  else { if (!x.pages.length) k = addPage(x); if (!x.pages.some(p=>p.id===k)) k = x.pages.some(p=>p.id===x.last) ? x.last : x.pages.at(-1).id; x.last = k; save(); }
+  if ($('#sheet').open) $('#sheet').close();
+  if (tab!=='page') { from = tab; history.pushState({page:1},''); }
+  tab = 'page'; pg = {b,k}; render(true);
+}
+function stamps(){
+  const pages = allPages(), best = S.habits.some(h=>streak(h.id)>=7), ws = writeStreak();
+  return [['Trang đầu tiên','Viết một trang bất kỳ','meodoc',pages.length>0],['Ba ngày liền','Viết 3 ngày liên tiếp','nang',ws>=3],['Bảy ngày liền','Viết 7 ngày liên tiếp','sao',ws>=7],['Mười trang','Viết đủ 10 trang','tra',pages.length>=10],['Trang trí','Dán hình hoặc giấy nhớ','hoa',pages.some(p=>p[2].deco.length)],['Dấu trang','Đánh dấu một trang','traitim',pages.some(p=>p[2].mark)],['Giữ thói quen','Một thói quen đủ 7 ngày liền','xong',best],['Biết chi tiêu','Ghi 10 khoản chi tiêu','may',S.tx.length>=10],['Sổ của mình','Viết vào sổ khác nhật ký','meovui',pages.some(p=>p[0]!=='nk')]];
+}
 const lastDay = k => new Date(+k.slice(0,4),+k.slice(5,7),0).getDate();
 // Ngày 29–31 tự lùi về ngày cuối của tháng ngắn hơn
 const occurs = (e,k) => { if (!e.repeat || k<=e.date) return e.date===k; return (e.repeat==='month' || k.slice(5,7)===e.date.slice(5,7)) && +k.slice(8)===Math.min(+e.date.slice(8),lastDay(k)); };
@@ -67,7 +130,7 @@ function monthRate(){ // số lần đã làm / số lần cần làm, từ ngà
 const sum = (l,type) => l.filter(t=>t.type===type).reduce((a,t)=>a+t.amount,0);
 
 /* Thành phần giao diện */
-const moodPick = k => `<div class="moods" role="group" aria-label="Cảm xúc">${MOODS.map(([e,n],i)=>`<button data-a="mood" data-k="${k}" data-i="${i}" aria-pressed="${S.days[k]?.mood===i}"><b aria-hidden="true">${e}</b>${n}</button>`).join('')}</div>`;
+const moodPick = (k,mini) => `<div class="moods ${mini?'mini':''}" role="group" aria-label="Cảm xúc">${MOODS.map(([e,n],i)=>`<button data-a="mood" data-k="${k}" data-i="${i}" aria-label="${n}" aria-pressed="${S.days[k]?.mood===i}"><b aria-hidden="true">${e}</b>${mini?'':n}</button>`).join('')}</div>`;
 const eventRow = (e,k) => `<button class="row" data-a="event" data-id="${esc(e.id)}"><span class="grow">${esc(e.title)}<small>${k?short(k):''}${k&&e.time?', ':''}${e.time}${e.repeat?`${k||e.time?' · ':''}${REP[e.repeat]}`:''}</small></span></button>`;
 const txRow = t => `<button class="row" data-a="tx" data-id="${esc(t.id)}"><span class="emo" aria-hidden="true">${t.type==='in'?'💰':CATS[t.cat][0]}</span><span class="grow">${esc(t.note||(t.type==='in'?'Thu nhập':CATS[t.cat][1]))}<small>${short(t.date)}</small></span><span class="num ${t.type}">${t.type==='in'?'+':'−'}${cash(t.amount)}</span></button>`;
 const todosOn = k => S.todos.filter(t=>t.date===k || (k===today() && !t.done && t.date<k));
@@ -77,7 +140,35 @@ const monthNav = () => `<div class="monthnav"><button class="icon" data-a="month
 const gear = `<button class="icon" data-a="settings" aria-label="Cài đặt">${I.gear}</button>`;
 const header = (t,sub='') => `<header class="top"><div><h1>${t}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${gear}</header>`;
 
+const preview = p => { const t = p.text.trim().replace(/\s+/g,' ') || (p.deco.length?'Trang trang trí':'Trang trống'); return esc(t.slice(0,90))+(t.length>90?'…':''); };
+const pageRow = ([b,k,p]) => `<button class="row" data-a="goto" data-b="${esc(b)}" data-k="${esc(k)}"><i class="cover" style="background:${COLORS[book(b).color][1]}"></i><span class="grow">${preview(p)}<small>${esc(book(b).name)}, ${short(b==='nk'?k:p.date).toLowerCase()}${p.mark?' · Đã đánh dấu':''}</small></span></button>`;
+const hash = s => [...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const spine = b => { const h = hash(b.id); return {w:50+h%17, h:150+(h>>4)%34, html(){ return `<button class="spine" data-a="goto" data-b="${esc(b.id)}" aria-label="Mở sổ ${esc(b.name)}" style="width:${this.w}px;height:${this.h}px;--c:${COLORS[b.color][1]}"><span>${esc(b.name)}</span></button>`; }}; };
+const decoItem = d => `<button class="deco ${d.t==='n'?'sticky':''}" data-a="deco" data-id="${esc(d.id)}" style="left:${d.x}%;top:${d.y}px;--s:${d.s};--n:${NOTES[d.c]}" aria-label="${d.t==='n'?'Giấy nhớ: '+esc(d.v):ST[d.v][0]}">${d.t==='n'?esc(d.v):ST[d.v][1]}</button>`;
+
 const V = {
+  shelf(){
+    const k = today(), room = Math.min(640,innerWidth)-32-20, rows = [[]]; let w = 0;
+    for (const b of S.books.filter(b=>!b.gone)) { const x = spine(b); if (w+x.w+3>room) { rows.push([]); w = 0; } rows.at(-1).push(x.html()); w += x.w+3; }
+    if (w+58>room) { rows.push([]); w = 0; } rows.at(-1).push(`<button class="spine ghost" data-a="bookform" aria-label="Thêm sổ mới">${I.plus}<span>Sổ mới</span></button>`); w += 58;
+    const pet = `<button class="pet" data-a="pet" aria-label="Mèo">${ST[new Date().getHours()>=22||new Date().getHours()<6?'meongu':wrote(k)?'meovui':'meo'][1]}</button>`;
+    if (w+84>room) rows.push([]); rows.at(-1).push(pet);
+    const mon = add(k,-((parse(k).getDay()+6)%7)), n = writeStreak(), st = stamps(), [wd,...rest] = long(k).split(', ');
+    const recent = allPages().map(p=>[p[0]==='nk'?p[1]+' 99':p[2].date+' '+p[2].time,p]).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,3).map(x=>x[1]);
+    return `<header class="top"><div><p class="wd">${wd}</p><h1>${rest.join(', ')}</h1></div><div class="acts"><button class="icon" data-a="search" aria-label="Tìm trong sổ">${I.find}</button>${gear}</div></header>
+    <div class="shelves">${rows.map(x=>`<div class="shelf">${x.join('')}</div>`).join('')}</div>
+    <button class="btn" data-a="write">${has(S.days[k])?'Viết tiếp nhật ký hôm nay':'Viết nhật ký hôm nay'}</button>
+    <section class="card" style="margin-top:16px"><div class="head"><h2>Tuần này</h2><button class="link" data-a="album">Sổ tem ${st.filter(x=>x[3]).length}/${st.length}</button></div>
+    <div class="inks">${WD.map((d,i)=>{ const x = add(mon,i), y = wrote(x); return `<span class="${x===k?'now':''}">${d}<i class="${y?'on':''}" role="img" aria-label="${y?'Đã viết':'Chưa viết'}">${y?I.tick:''}</i></span>`; }).join('')}</div><p class="muted">${n>1?`Bạn đã viết ${n} ngày liên tiếp.`:wrote(k)?'Hôm nay bạn đã viết rồi.':'Hôm nay bạn chưa viết gì.'}</p></section>
+    ${recent.length?`<section class="card"><div class="head"><h2>Viết gần đây</h2></div>${recent.map(pageRow).join('')}</section>`:''}`;
+  },
+  page(){
+    const b = book(pg.b), nk = pg.b==='nk', p = page(), i = nk?0:b.pages.indexOf(p), last = nk ? pg.k>=today() : i===b.pages.length-1;
+    return `<header class="bar2"><button class="icon" data-a="back" aria-label="Đóng sổ">${I.close}</button><div><h1>${esc(b.name)}</h1><p class="muted">${nk?short(pg.k):`Trang ${i+1} / ${b.pages.length}`}</p></div><button class="icon ${p.mark?'on':''}" data-a="mark" aria-pressed="${p.mark}" aria-label="Đánh dấu trang">${I.mark}</button><button class="icon" data-a="bookmenu" aria-label="Tuỳ chọn sổ">${I.more}</button></header>
+    <article class="paper ${b.paper} ${S.font}" style="--c:${COLORS[b.color][1]}"><p class="stamp">${nk?long(pg.k):`${p.date.split('-').reverse().join('/')}${p.time?' · '+p.time:''}`}</p>${nk?moodPick(pg.k,true):''}
+    <textarea id="ptext" aria-label="Nội dung trang" placeholder="${nk?'Hôm nay có gì đáng nhớ?':'Viết ở đây…'}">${esc(p.text)}</textarea>${p.deco.map(decoItem).join('')}</article>
+    <div class="tools"><button data-a="turn" data-n="-1" ${!nk&&i===0?'disabled':''}>${I.left}Trước</button><button data-a="tickline">${I.box}Ô tích</button><button data-a="stickers">${I.smile}Nhãn dán</button><button data-a="addnote">${I.note}Giấy nhớ</button>${last&&!nk?`<button data-a="newpage">${I.plus}Trang mới</button>`:`<button data-a="turn" data-n="1" ${last?'disabled':''}>${I.right}Sau</button>`}</div>`;
+  },
   today(){
     const k = today(), h = new Date().getHours(), hi = h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
     const n = S.habits.filter(x=>done(x.id,k)).length, spent = sum(S.tx.filter(t=>t.date===k),'out');
@@ -89,7 +180,7 @@ const V = {
     ${S.habits.map(x=>`<button class="row" data-a="habit" data-id="${esc(x.id)}" data-k="${k}" aria-pressed="${done(x.id,k)}"><span class="emo" aria-hidden="true">${esc(x.emoji)}</span><span class="grow">${esc(x.name)}</span><span class="tick">${I.tick}</span></button>`).join('')||`<p class="empty">Chưa có thói quen nào.</p><button class="btn alt" data-a="habitform">Thêm thói quen</button>`}${S.habits.length?`<div class="bar"><i style="width:${monthRate()}%"></i></div><p class="muted">Tháng này đã hoàn thành ${monthRate()}%</p>`:''}</section>
     <section class="card"><div class="head"><h2>Đã chi hôm nay</h2>${eye()}</div><p class="big">${cash(spent)}</p><button class="btn" style="margin-top:12px" data-a="tx">Ghi khoản chi</button></section>
     <section class="card"><div class="head"><h2>Hôm nay và 3 ngày tới</h2><button class="link" data-a="event">Thêm</button></div>${up.join('')||'<p class="empty">Không có lịch nào sắp tới.</p>'}</section>
-    <section class="card"><div class="head"><h2>Nhật ký</h2></div><button class="btn alt" data-a="write">${S.days[k]?.text?'Viết tiếp hôm nay':'Viết vài dòng'}</button></section>`;
+    <section class="card"><div class="head"><h2>Nhật ký</h2></div>${has(S.days[k])?`<p class="quote">${preview(S.days[k])}</p>`:''}<button class="btn alt" data-a="write">${S.days[k]?.text?'Viết tiếp hôm nay':'Viết vài dòng'}</button></section>`;
   },
   habits(){
     const t = today(), mon = add(t, -((parse(t).getDay()+6)%7) + week*7), days = WD.map((_,i)=>add(mon,i));
@@ -112,35 +203,31 @@ const V = {
     ${six.filter(x=>x[1]).length>1?`<section class="card"><div class="head"><h2>Chi 6 tháng gần đây</h2></div>${six.map(([m,n])=>`<div class="cmp"><span>Th. ${+m.slice(5)}</span><div class="bar"><i style="width:${n/max*100}%"></i></div><span class="num">${cash(n)}</span></div>`).join('')}</section>`:''}
     <section class="card"><div class="head"><h2>Các khoản đã ghi</h2></div>${l.map(txRow).join('')||'<p class="empty">Tháng này chưa ghi khoản nào.</p>'}</section>`;
   },
-  journal(){
-    const old = Object.keys(S.days).filter(k=>k!==jday&&(S.days[k].text||S.days[k].mood!=null)).sort().reverse();
-    return header('Nhật ký') + `<section class="card"><div class="monthnav"><button class="icon" data-a="jday" data-n="-1" aria-label="Ngày trước">${I.left}</button><h2 style="text-align:center">${long(jday)}</h2><button class="icon" data-a="jday" data-n="1" aria-label="Ngày sau" ${jday>=today()?'style="visibility:hidden"':''}>${I.right}</button></div>${moodPick(jday)}
-    <textarea id="jtext" data-k="${jday}" aria-label="Nội dung nhật ký" placeholder="Hôm nay có gì đáng nhớ?">${esc(S.days[jday]?.text)}</textarea><p class="muted" style="margin-top:8px">Tự lưu khi bạn viết.</p></section>
-    ${old.length?`<section class="card"><div class="head"><h2>Những ngày trước</h2></div>${old.map(k=>{const d=S.days[k],x=d.text;return `<button class="row" data-a="open" data-k="${k}"><span class="emo" aria-hidden="true">${d.mood!=null?MOODS[d.mood][0]:'📝'}</span><span class="grow">${esc(x.slice(0,110)||MOODS[d.mood][1])}${x.length>110?'…':''}<small>${short(k)}</small></span></button>`}).join('')}</section>`:''}`;
-  },
   cal(){
     const first = month+'-01', off = (parse(first).getDay()+6)%7, n = new Date(+month.slice(0,4),+month.slice(5),0).getDate();
-    const cells = Array.from({length:n},(_,i)=>{ const k = add(first,i), m = S.days[k]?.mood, ev = eventsOn(k).length + S.todos.filter(t=>t.date===k&&!t.done).length; return `<button data-a="day" data-k="${k}" class="${k===today()?'now':''}" aria-pressed="${k===day}" aria-label="${long(k)}${ev?`, ${ev} mục`:''}">${i+1}<em>${m!=null?MOODS[m][0]:''}${ev?'<i class="dot"></i>':''}</em></button>`; }).join('');
+    const cells = Array.from({length:n},(_,i)=>{ const k = add(first,i), m = S.days[k]?.mood, ev = eventsOn(k).length + S.todos.filter(t=>t.date===k&&!t.done).length; return `<button data-a="day" data-k="${k}" class="${k===today()?'now':''} ${wrote(k)?'ink':''}" aria-pressed="${k===day}" aria-label="${long(k)}${wrote(k)?', đã viết':''}${ev?`, ${ev} mục`:''}"><u>${i+1}</u><em>${m!=null?MOODS[m][0]:''}${ev?'<i class="dot"></i>':''}</em></button>`; }).join('');
     const d = S.days[day], sp = sum(S.tx.filter(t=>t.date===day),'out'), hb = S.habits.filter(x=>done(x.id,day)).length;
     return header('Lịch') + monthNav() + `<section class="card" style="padding:10px"><div class="cal">${WD.map(w=>`<span>${w}</span>`).join('')}${'<i></i>'.repeat(off)}${cells}</div></section>
     <section class="card"><div class="head"><h2>${long(day)}</h2></div>${eventsOn(day).map(e=>eventRow(e)).join('')||'<p class="empty">Chưa có lịch cho ngày này.</p>'}
     <h2 style="margin:14px 0 4px">Việc cần làm</h2>${todoBox(day)}
     <p class="muted" style="margin:14px 0 12px">Đã chi ${cash(sp)}. Xong ${hb} thói quen.${d?.mood!=null?` Cảm xúc: ${MOODS[d.mood][1].toLowerCase()}.`:''}</p>
-    <div class="stack"><button class="btn" data-a="event">Thêm lịch</button>${d?.text?`<button class="btn alt" data-a="open" data-k="${day}">Đọc nhật ký ngày này</button>`:''}</div></section>`;
+    <button class="btn" data-a="event">Thêm lịch</button></section>
+    ${wrote(day)||day<=today()?`<section class="card"><div class="head"><h2>Trang đã viết</h2>${has(d)||day>today()?'':`<button class="link" data-a="open" data-k="${day}">Viết nhật ký</button>`}</div>${wroteOn(day).map(pageRow).join('')||'<p class="empty">Ngày này chưa viết gì.</p>'}</section>`:''}`;
   }
 };
 
-const HUES = [265,350,150,195,130,235,25,60,90,45,310,220]; // màu của từng tháng, từ tháng 1 đến tháng 12
 function render(up){
   document.documentElement.dataset.theme = S.theme==='auto' ? (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') : S.theme;
-  document.documentElement.style.setProperty('--h', HUES[new Date().getMonth()]);
+  document.body.classList.toggle('reading', tab==='page');
   $('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
-  const a = document.activeElement?.dataset, sel = a?.a && !up ? '[data-a="'+a.a+'"]'+['id','k','i','n'].filter(x=>a[x]!=null).map(x=>`[data-${x}="${CSS.escape(a[x])}"]`).join('') : '';
+  const a = document.activeElement?.dataset, sel = a?.a && !up ? '[data-a="'+a.a+'"]'+['id','b','k','i','n'].filter(x=>a[x]!=null).map(x=>`[data-${x}="${CSS.escape(a[x])}"]`).join('') : '';
   $('#view').innerHTML = V[tab]();
   $('#nav').innerHTML = TABS.map(([id,n,p])=>`<button data-a="tab" data-id="${id}" ${id===tab?'aria-current="page"':''}>${svg(p)}${n}</button>`).join('');
+  grow();
   if (sel) $(sel)?.focus({preventScroll:true});
   if (up) scrollTo(0,0);
 }
+function grow(){ const t = $('#ptext'); if (!t) return; const y = scrollY; t.style.height = 'auto'; t.style.height = Math.ceil(t.scrollHeight/32)*32+'px'; if (scrollY!==y) scrollTo(0,y); }
 let tt; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2600); }
 
 /* Bảng nhập liệu trượt từ dưới lên */
@@ -179,18 +266,61 @@ const F = {
     sheet('Sửa việc', `<label>Việc cần làm<input name="text" required maxlength="160" value="${esc(t.text)}"></label><label>Ngày<input type="date" name="date" required value="${t.date}"></label>${foot('todos',id)}`,
     f => { if (!f.text.trim()) return false; put('todos',id,{text:f.text.trim(),date:f.date}); });
   },
+  bookform(id){
+    const b = book(id) || {name:'',color:'lam',paper:'line'};
+    sheet(id?'Tuỳ chọn sổ':'Sổ mới', `${id?`<div class="two"><button type="button" class="btn alt" data-a="toc">Mục lục</button>${id==='nk'?'':'<button type="button" class="btn alt" data-a="newpage">Trang mới</button>'}</div>`:''}
+    <label>Tên sổ<input name="name" required maxlength="30" value="${esc(b.name)}" placeholder="Ví dụ: Công thức nấu ăn"></label>
+    <fieldset><legend>Màu bìa</legend><div class="chips swatch">${Object.entries(COLORS).map(([k,[n,c]])=>`<label><input type="radio" name="color" value="${k}" aria-label="${n}" ${k===b.color?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div></fieldset>
+    <fieldset><legend>Loại giấy</legend>${chips('paper',PAPERS,b.paper)}</fieldset><div class="stack"><button class="btn">Lưu</button>${id?`<button type="button" class="btn danger" data-a="delpage">Xoá trang này</button>${id==='nk'?'':'<button type="button" class="btn danger" data-a="delbook">Bỏ sổ vào giỏ giấy vụn</button>'}`:''}</div>`,
+    f => { if (!f.name.trim()) return false; const o = {name:f.name.trim(),color:f.color,paper:f.paper}; if (id) Object.assign(b,o); else S.books.push(newBook(o.name,o.color,o.paper)); });
+  },
+  note(id){
+    const p = page(true), d = p.deco.find(x=>x.id===id);
+    sheet(id?'Giấy nhớ':'Dán giấy nhớ', `<label>Nội dung<textarea name="v" maxlength="160" required style="min-height:96px;margin-top:6px">${esc(d?.v)}</textarea></label><fieldset><legend>Màu giấy</legend><div class="chips swatch">${NOTES.map((c,i)=>`<label><input type="radio" name="c" value="${i}" aria-label="Màu ${i+1}" ${i===(d?.c||0)?'checked':''}><span style="background:${c}"></span></label>`).join('')}</div></fieldset><div class="stack"><button class="btn">${id?'Lưu':'Dán lên trang'}</button>${id?`<button type="button" class="btn danger" data-a="deldeco" data-id="${esc(id)}">Gỡ giấy nhớ</button>`:''}</div>`,
+    f => { if (!f.v.trim()) return false; if (d) { d.v = f.v.trim(); d.c = +f.c; } else place({t:'n',v:f.v.trim(),c:+f.c}); });
+  },
   settings(){
     sheet('Cài đặt', `<label>Tên của bạn<input name="name" maxlength="40" value="${esc(S.name)}"></label><label>Ngân sách mỗi tháng (đồng)<input name="budget" data-money inputmode="numeric" autocomplete="off" placeholder="Để trống nếu không dùng" value="${S.budget?S.budget.toLocaleString('vi-VN'):''}"></label>
-    <fieldset><legend>Giao diện</legend>${chips('theme',[['auto','Theo máy'],['light','Sáng'],['dark','Tối']],S.theme)}</fieldset><button class="btn">Lưu</button>
+    <fieldset><legend>Giao diện</legend>${chips('theme',[['auto','Theo máy'],['light','Sáng'],['dark','Tối']],S.theme)}</fieldset><fieldset><legend>Chữ trong sổ</legend>${chips('font',[['hand','Viết tay'],['print','Chữ in']],S.font)}</fieldset><button class="btn">Lưu</button>
     <h2 style="margin:24px 0 6px">Sao lưu</h2><p class="muted" style="margin-bottom:12px">Dữ liệu chỉ nằm trong trình duyệt của máy này. Hãy tải file sao lưu thỉnh thoảng, và dùng file đó khi đổi máy.</p>
-    <div class="stack"><button type="button" class="btn alt" data-a="export">Tải file sao lưu</button><button type="button" class="btn alt" data-a="import">Khôi phục từ file</button><button type="button" class="btn danger" data-a="wipe">Xoá toàn bộ dữ liệu</button></div>`,
-    f => { S.name=f.name.trim(); S.budget=digits(f.budget); S.theme=f.theme; });
+    <div class="stack"><button type="button" class="btn alt" data-a="export">Tải file sao lưu</button><button type="button" class="btn alt" data-a="import">Khôi phục từ file</button><button type="button" class="btn alt" data-a="trash">Giỏ giấy vụn</button><button type="button" class="btn danger" data-a="wipe">Xoá toàn bộ dữ liệu</button></div>`,
+    f => { S.name=f.name.trim(); S.budget=digits(f.budget); S.theme=f.theme; S.font=f.font; });
   }
 };
 
+const list = (title,html) => sheet(title,html,()=>false);
+function place(o){ const top = $('.paper').getBoundingClientRect().top; page(true).deco.push({id:uid(),x:o.t==='n'?48:62,y:Math.max(90,Math.round(innerHeight*.42-top)),s:1,c:0,...o}); }
 const A = {
-  tab(d){ tab=d.id; month=today().slice(0,7); day=jday=today(); week=0; render(true); },
-  mood(d){ const x = S.days[d.k] ||= {mood:null,text:''}; x.mood = x.mood===+d.i ? null : +d.i; save(); render(); },
+  goto(d){ openPage(d.b,d.k); },
+  back(){ history.back(); },
+  pet(){ toast(['Meo! Hôm nay viết gì nhỉ?','Meo… uống nước chưa đó?','Mình trông sổ cho nè.','Một dòng thôi cũng được mà.'][Math.random()*4|0]); },
+  bookform(){ F.bookform(); }, bookmenu(){ F.bookform(pg.b); },
+  mark(){ const p = page(true); p.mark = !p.mark; save(); render(); toast(p.mark?'Đã đánh dấu trang.':'Đã bỏ đánh dấu.'); },
+  turn(d){ if (pg.b==='nk') { const k = add(pg.k,+d.n); if (k<=today()) openPage('nk',k); } else { const l = book(pg.b).pages, p = l[l.findIndex(x=>x.id===pg.k)+ +d.n]; if (p) openPage(pg.b,p.id); } },
+  newpage(){ list('Chọn mẫu trang', `<div class="stack">${TPL.map(([n],i)=>`<button type="button" class="btn alt" data-a="tpl" data-i="${i}">${n}</button>`).join('')}</div>`); },
+  tpl(d){ openPage(pg.b, addPage(book(pg.b),TPL[d.i][1])); },
+  toc(){ const b = book(pg.b), l = pg.b==='nk' ? dayPages().reverse().map(k=>['nk',k,S.days[k]]) : b.pages.map(p=>[b.id,p.id,p]); list('Mục lục', l.map(pageRow).join('')||'<p class="empty">Sổ này chưa có trang nào.</p>'); },
+  tickline(){ const t = $('#ptext'), i = t.value.lastIndexOf('\n',t.selectionStart-1)+1, h = /^[☐☑] ?/.exec(t.value.slice(i)), c = t.selectionStart; t.value = t.value.slice(0,i)+(h?t.value.slice(i+h[0].length):'☐ '+t.value.slice(i)); const e = Math.max(i,c+(h?-h[0].length:2)); t.focus(); t.setSelectionRange(e,e); written(t); },
+  stickers(){ list('Nhãn dán', `<p class="muted" style="margin-bottom:12px">Dán xong, kéo để đổi chỗ, chạm để phóng to hoặc gỡ.</p><div class="sheetgrid">${Object.entries(ST).map(([k,[n,a]])=>`<button type="button" data-a="stick" data-v="${k}" aria-label="${n}">${a}</button>`).join('')}</div>`); },
+  stick(d){ place({t:'s',v:d.v}); save(); $('#sheet').close(); render(); },
+  addnote(){ F.note(); },
+  deco(d){ const x = page(true).deco.find(x=>x.id===d.id); if (x.t==='n') return F.note(x.id); list(ST[x.v][0], `<div class="two"><button type="button" class="btn alt" data-a="size" data-id="${esc(x.id)}" data-n="-1">Nhỏ hơn</button><button type="button" class="btn alt" data-a="size" data-id="${esc(x.id)}" data-n="1">To hơn</button></div><button type="button" class="btn danger" data-a="deldeco" data-id="${esc(x.id)}">Gỡ nhãn dán</button>`); },
+  size(d){ const x = page(true).deco.find(x=>x.id===d.id); x.s = lim(x.s + .25*d.n,.5,2.5,1); save(); render(); },
+  deldeco(d){ const p = page(true); p.deco = p.deco.filter(x=>x.id!==d.id); save(); $('#sheet').close(); render(); },
+  delpage(){
+    if (!confirm('Xoá trang này? Không thể lấy lại.')) return; $('#sheet').close();
+    if (pg.b==='nk') { const x = S.days[pg.k]; if (x) Object.assign(x,{text:'',deco:[],mark:false}); save(); render(true); }
+    else { const b = book(pg.b), i = b.pages.findIndex(p=>p.id===pg.k); b.pages.splice(i,1); save(); if (b.pages.length) openPage(b.id,b.pages[Math.max(0,i-1)].id); else history.back(); }
+    toast('Đã xoá trang.');
+  },
+  delbook(){ book(pg.b).gone = true; save(); $('#sheet').close(); history.back(); toast('Sổ đang nằm trong giỏ giấy vụn.'); },
+  trash(){ const l = S.books.filter(b=>b.gone); list('Giỏ giấy vụn', l.map(b=>`<div class="row"><i class="cover" style="background:${COLORS[b.color][1]}"></i><span class="grow">${esc(b.name)}<small>${b.pages.length} trang</small></span><button type="button" class="link" data-a="unbin" data-id="${esc(b.id)}">Lấy lại</button><button type="button" class="link bad" data-a="burn" data-id="${esc(b.id)}">Xoá hẳn</button></div>`).join('')||'<p class="empty">Giỏ đang trống.</p>'); },
+  unbin(d){ book(d.id).gone = false; save(); render(); A.trash(); },
+  burn(d){ if (!confirm('Xoá hẳn cuốn sổ này và mọi trang bên trong?')) return; S.books = S.books.filter(b=>b.id!==d.id); save(); render(); A.trash(); },
+  album(){ list('Sổ tem', `<div class="album">${stamps().map(([n,h,a,ok])=>`<div class="${ok?'got':''}"><i>${ST[a][1]}</i><b>${n}</b><small>${ok?'Đã có':h}</small></div>`).join('')}</div>`); },
+  search(){ list('Tìm trong sổ', `<label>Từ cần tìm<input id="q" type="search" autocomplete="off" enterkeyhint="search" autofocus></label><div id="hits" aria-live="polite"></div>`); },
+  tab(d){ tab=d.id; month=today().slice(0,7); day=today(); week=0; render(true); },
+  mood(d){ const x = S.days[d.k] ||= blankDay(); x.mood = x.mood===+d.i ? null : +d.i; save(); render(); },
   habit(d){ const l = S.log[d.k]||[]; S.log[d.k] = l.includes(d.id) ? l.filter(x=>x!==d.id) : [...l,d.id]; save(); render(); },
   todo(d){ const t = S.todos.find(x=>x.id===d.id); t.done = !t.done; if (t.done && t.date<today()) t.date = today(); save(); render(); },
   later(d){ S.todos.find(x=>x.id===d.id).date = add(today(),1); save(); render(); toast('Đã chuyển sang ngày mai.'); },
@@ -198,26 +328,58 @@ const A = {
   eye(){ showMoney = !showMoney; render(); },
   month(d){ month=shiftMonth(month,+d.n); if (tab==='cal') day = month===today().slice(0,7) ? today() : month+'-01'; render(); },
   week(d){ week=Math.min(0,week+ +d.n); render(); },
-  jday(d){ const k=add(jday,+d.n); if (k<=today()) jday=k; render(); },
   day(d){ day=d.k; render(); },
-  open(d){ tab='journal'; jday=d.k; render(true); },
-  write(){ tab='journal'; jday=today(); render(true); $('#jtext').focus(); },
+  open(d){ openPage('nk',d.k); },
+  write(){ openPage('nk',today()); $('#ptext').focus(); },
   tx(d){ F.tx(d.id); }, event(d){ F.event(d.id); }, habitform(d){ F.habitform(d.id); }, settings(){ F.settings(); },
   close(){ $('#sheet').close(); },
   del(d){ if (!confirm('Xoá mục này?')) return; S[d.list]=S[d.list].filter(x=>x.id!==d.id); if (d.list==='habits') for (const k in S.log) S.log[k]=S.log[k].filter(x=>x!==d.id); save(); $('#sheet').close(); render(); toast('Đã xoá.'); },
   export(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download=`so-tay-${today()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); },
   import(){ const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json'; i.onchange=async()=>{ try { const r=JSON.parse(await i.files[0].text()); if (!r||!Array.isArray(r.habits)||!Array.isArray(r.tx)) throw 0; if (!confirm('Dữ liệu trong file sẽ thay thế toàn bộ dữ liệu hiện tại. Tiếp tục?')) return; S=clean(r); if (save()) toast('Đã khôi phục.'); $('#sheet').close(); render(true); } catch { toast('File này không phải file sao lưu của sổ tay.'); } }; i.click(); },
-  wipe(){ if (!confirm('Xoá toàn bộ thói quen, việc cần làm, chi tiêu, nhật ký và lịch? Không thể hoàn tác.')) return; S=clean({}); save(); $('#sheet').close(); render(true); }
+  wipe(){ if (!confirm('Xoá toàn bộ thói quen, việc cần làm, chi tiêu, sổ, nhật ký và lịch? Không thể hoàn tác.')) return; S=clean({}); save(); $('#sheet').close(); render(true); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a](b.dataset); else if (e.target.id==='sheet') e.target.close(); });
 document.addEventListener('submit', e => { if (!e.target.matches('.quick')) return; e.preventDefault(); const text = e.target.elements.text.value.trim(); if (!text) return; S.todos.push({id:uid(),text,date:e.target.dataset.k,done:false}); save(); render(); $('.quick input').focus(); });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id==='jtext') { const x = S.days[t.dataset.k] ||= {mood:null,text:''}; x.text=t.value; save(); }
+  if (t.id==='ptext') written(t);
+  if (t.id==='q') { const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d'), q = plain(t.value.trim()), l = q ? allPages().filter(p=>plain(p[2].text+' '+p[2].deco.filter(d=>d.t==='n').map(d=>d.v).join(' ')).includes(q)).reverse() : []; $('#hits').innerHTML = l.map(pageRow).join('') || (q?'<p class="empty">Không tìm thấy trang nào.</p>':''); }
   if (t.dataset.money!=null) { const n=digits(t.value.slice(0,16)); t.value=n?n.toLocaleString('vi-VN'):''; }
   if (t.name==='type') $('#cats').hidden = t.value==='in';
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && seen!==today()) { seen=day=jday=today(); month=seen.slice(0,7); week=0; render(); } });
+function written(t){ page(true).text = t.value; save(); grow(); }
+document.addEventListener('mousedown', e => { if (e.target.closest('[data-a=tickline]')) e.preventDefault(); }); // giữ bàn phím mở
+document.addEventListener('keydown', e => { // Enter ở dòng có ô tích thì thêm ô tích mới
+  const t = e.target; if (t.id!=='ptext' || e.key!=='Enter' || e.isComposing) return;
+  const c = t.selectionStart, i = t.value.lastIndexOf('\n',c-1)+1, line = t.value.slice(i,c);
+  if (!/^[☐☑] /.test(line)) return; e.preventDefault();
+  if (line.length===2) t.setRangeText('',i,c,'end'); else t.setRangeText('\n☐ ',c,t.selectionEnd,'end');
+  written(t);
+});
+document.addEventListener('click', e => { // chạm vào ô ☐ để tích
+  const t = e.target; if (t.id!=='ptext' || t.selectionStart!==t.selectionEnd || e.offsetX>parseFloat(getComputedStyle(t).paddingLeft)+26) return;
+  const c = t.selectionStart, i = t.value.lastIndexOf('\n',c-1)+1, m = {'☐':'☑','☑':'☐'}[t.value[i]]; if (!m || c>i+2) return;
+  t.setRangeText(m,i,i+1,'preserve'); written(t);
+});
+/* Kéo nhãn dán và vuốt để lật trang */
+let drag = null, swipe = null, moved = false;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.deco'), pa = e.target.closest('.paper'); moved = false; drag = swipe = null; if (!pa || !e.isPrimary) return;
+  if (el) { const r = pa.getBoundingClientRect(), d = page(true).deco.find(x=>x.id===el.dataset.id); drag = {el,d,r,x:e.clientX,y:e.clientY,dx:d.x,dy:d.y}; el.setPointerCapture(e.pointerId); }
+  else if (e.pointerType==='touch') swipe = {x:e.clientX,y:e.clientY,t:Date.now()};
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; const x = e.clientX-drag.x, y = e.clientY-drag.y; if (!moved && Math.hypot(x,y)<6) return; moved = true;
+  drag.d.x = lim(drag.dx+x/drag.r.width*100,8,92,50); drag.d.y = lim(drag.dy+y,20,drag.r.height-20,80); drag.el.style.left = drag.d.x+'%'; drag.el.style.top = drag.d.y+'px';
+});
+const lift = () => { if (drag && moved) save(); drag = null; };
+document.addEventListener('pointerup', lift); document.addEventListener('pointercancel', lift);
+document.addEventListener('touchend', e => { if (!swipe) return; const p = e.changedTouches[0], x = p.clientX-swipe.x, y = p.clientY-swipe.y, ok = Date.now()-swipe.t<450; swipe = null; if (ok && Math.abs(x)>80 && Math.abs(y)<45) A.turn({n:x<0?1:-1}); }, {passive:true});
+document.addEventListener('click', e => { if (moved && e.target.closest('.deco')) { e.stopPropagation(); e.preventDefault(); } moved = false; }, true);
+addEventListener('popstate', () => { if (tab!=='page') return; $('#sheet').close(); tab = from; render(true); });
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth===wide) return; wide = innerWidth; if (tab==='shelf') render(); else grow(); });
+document.fonts?.ready.then(grow);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && seen!==today()) { seen=day=today(); month=seen.slice(0,7); week=0; render(); } });
 addEventListener('storage', e => { if (e.key===KEY && e.newValue) { try { S=clean(JSON.parse(e.newValue)); render(); } catch {} } });
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => render());
 render();
