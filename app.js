@@ -16,6 +16,9 @@ const I = { gear:svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy
 Object.assign(I, { find:svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'), more:svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'), mark:svg('<path d="M6 3h12v18l-6-5-6 5Z"/>'), plus:svg('<path d="M12 5v14M5 12h14"/>'), box:svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>'), smile:svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 2 3.5 2 3.5-2 3.5-2M9 9.5h.01M15 9.5h.01"/>'), note:svg('<path d="M4 4h16v10l-6 6H4ZM20 14h-6v6"/>') });
 const COLORS = { do:['Đỏ','#8c2f39'], cam:['Cam','#b5622e'], vang:['Vàng','#c29a2b'], reu:['Rêu','#5f7038'], ngoc:['Ngọc','#1f6b68'], lam:['Lam','#2c4a78'], tim:['Tím','#5b3a70'], nau:['Nâu','#6b4a35'], hong:['Hồng','#c0727f'] };
 const PAPERS = [['line','Kẻ dòng'],['grid','Kẻ ô'],['dot','Chấm bi'],['plain','Trơn']];
+// Ma trận 4 ô: [tên, màu]
+const QUAD = [['Quan trọng và gấp','#c2492f'],['Quan trọng','#33709c'],['Gấp','#c08a1e'],['Để sau','#8b7b6b']];
+const WALLS = { giay:['Giấy kem','#efe3cc','#fffaf0','#2d231c','#6b5b4d'], dem:['Đêm','#1d1a22','#2f2b36','#f5ecdd','#b9afbf'], rung:['Xanh rêu','#48604f','#33473a','#fbf3e2','#c6d3c6'], hoang:['Hoàng hôn','#b9654a','#7d3b33','#fff3e2','#f0c9b4'] };
 const NOTES = ['#ffe58a','#cfe8c6','#ffd0c9','#cfe3f5'];
 const TPL = [
   ['Trang trống',''],
@@ -75,11 +78,11 @@ const lim = (n,a,b,d) => Number.isFinite(+n) ? Math.min(b,Math.max(a,+n)) : d;
 const decos = x => arr(x).filter(d=>d&&(d.t==='n'||Object.hasOwn(ST,d.v))).map(d=>({id:String(d.id||uid()),t:d.t==='n'?'n':'s',v:String(d.v||''),x:lim(d.x,0,100,50),y:lim(d.y,0,20000,80),s:lim(d.s,.5,2.5,1),c:NOTES[d.c]?+d.c:0}));
 const blankDay = () => ({mood:null,text:'',mark:false,deco:[]});
 function clean(raw){ // kiểm tra mọi dữ liệu đọc vào, kể cả file sao lưu
-  const r = obj(raw), s = { v:1, name:String(r.name||''), budget:Math.max(0,+r.budget||0), theme:['light','dark'].includes(r.theme)?r.theme:'auto', habits:[], log:{}, tx:[], days:{}, events:[], todos:[], books:[], font:r.font==='print'?'print':'hand' };
+  const r = obj(raw), s = { v:1, name:String(r.name||''), budget:Math.max(0,+r.budget||0), theme:['light','dark'].includes(r.theme)?r.theme:'auto', habits:[], log:{}, tx:[], days:{}, events:[], todos:[], books:[], matrix:!!r.matrix, wall:{style:Object.hasOwn(WALLS,obj(r.wall).style)?r.wall.style:'giay',tasks:['quad','list','none'].includes(obj(r.wall).tasks)?r.wall.tasks:'list',year:obj(r.wall).year!==false,month:obj(r.wall).month!==false,count:obj(r.wall).count!==false}, font:r.font==='print'?'print':'hand' };
   s.habits = arr(r.habits).filter(h=>h&&h.name).map(h=>({id:String(h.id||uid()),name:String(h.name),emoji:String(h.emoji||'🌱'),start:isDate(h.start)?h.start:today()}));
   s.tx = arr(r.tx).filter(t=>t&&+t.amount>0&&isDate(t.date)).map(t=>({id:String(t.id||uid()),type:t.type==='in'?'in':'out',amount:+t.amount,cat:Object.hasOwn(CATS,t.cat)?t.cat:'khac',note:String(t.note||''),date:t.date}));
-  s.events = arr(r.events).filter(e=>e&&e.title&&isDate(e.date)).map(e=>({id:String(e.id||uid()),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',repeat:['month','year'].includes(e.repeat)?e.repeat:''}));
-  s.todos = arr(r.todos).filter(t=>t&&t.text&&isDate(t.date)).map(t=>({id:String(t.id||uid()),text:String(t.text),date:t.date,done:!!t.done}));
+  s.events = arr(r.events).filter(e=>e&&e.title&&isDate(e.date)).map(e=>({id:String(e.id||uid()),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time)?e.time:'',repeat:['month','year'].includes(e.repeat)?e.repeat:'',count:!!e.count}));
+  s.todos = arr(r.todos).filter(t=>t&&t.text&&isDate(t.date)).map(t=>({id:String(t.id||uid()),text:String(t.text),date:t.date,done:!!t.done,q:Number.isInteger(t.q)&&QUAD[t.q]?t.q:null,time:/^\d{2}:\d{2}$/.test(t.time)?t.time:''}));
   for (const [k,v] of Object.entries(obj(r.log))) if (isDate(k)) s.log[k] = arr(v).map(String);
   for (const [k,v] of Object.entries(obj(r.days))) if (isDate(k)) { const d=obj(v); s.days[k] = {mood:MOODS[d.mood]?+d.mood:null,text:String(d.text||''),mark:!!d.mark,deco:decos(d.deco)}; }
   s.books = arr(r.books).filter(b=>b&&b.id&&b.name).map(b=>({id:String(b.id),name:String(b.name),color:Object.hasOwn(COLORS,b.color)?b.color:'do',paper:PAPERS.some(p=>p[0]===b.paper)?b.paper:'line',last:String(b.last||''),gone:!!b.gone&&b.id!=='nk',pages:arr(b.pages).filter(p=>p&&isDate(p.date)).map(p=>({id:String(p.id||uid()),text:String(p.text||''),date:p.date,time:/^\d{2}:\d{2}$/.test(p.time)?p.time:'',mark:!!p.mark,deco:decos(p.deco)}))}));
@@ -133,8 +136,22 @@ const sum = (l,type) => l.filter(t=>t.type===type).reduce((a,t)=>a+t.amount,0);
 const moodPick = (k,mini) => `<div class="moods ${mini?'mini':''}" role="group" aria-label="Cảm xúc">${MOODS.map(([e,n],i)=>`<button data-a="mood" data-k="${k}" data-i="${i}" aria-label="${n}" aria-pressed="${S.days[k]?.mood===i}"><b aria-hidden="true">${e}</b>${mini?'':n}</button>`).join('')}</div>`;
 const eventRow = (e,k) => `<button class="row" data-a="event" data-id="${esc(e.id)}"><span class="grow">${esc(e.title)}<small>${k?short(k):''}${k&&e.time?', ':''}${e.time}${e.repeat?`${k||e.time?' · ':''}${REP[e.repeat]}`:''}</small></span></button>`;
 const txRow = t => `<button class="row" data-a="tx" data-id="${esc(t.id)}"><span class="emo" aria-hidden="true">${t.type==='in'?'💰':CATS[t.cat][0]}</span><span class="grow">${esc(t.note||(t.type==='in'?'Thu nhập':CATS[t.cat][1]))}<small>${short(t.date)}</small></span><span class="num ${t.type}">${t.type==='in'?'+':'−'}${cash(t.amount)}</span></button>`;
-const todosOn = k => S.todos.filter(t=>t.date===k || (k===today() && !t.done && t.date<k));
-const todoBox = k => todosOn(k).map(t=>`<div class="row"><button class="todo" data-a="todo" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="Xong: ${esc(t.text)}"><span class="tick">${I.tick}</span></button><button class="grow name" data-a="todoform" data-id="${esc(t.id)}">${esc(t.text)}${t.date<k?`<small>Từ ${short(t.date).toLowerCase()}</small>`:''}</button>${!t.done&&t.date<=today()&&k===today()?`<button class="link" data-a="later" data-id="${esc(t.id)}">Để mai</button>`:''}</div>`).join('') +
+const rank = (a,b) => (a.q??9)-(b.q??9) || a.date.localeCompare(b.date) || (a.time||'99').localeCompare(b.time||'99');
+const todosOn = k => S.todos.filter(t=>t.date===k || (k===today() && !t.done && t.date<k)).sort(rank);
+const openTodos = () => S.todos.filter(t=>!t.done).sort(rank);
+// Lần tới của một ngày cần đếm; null nếu đã qua
+const next = e => { if (e.date>=today()) return e.date; if (!e.repeat) return null; let k = today(); for (let i=0;i<367;i++,k=add(k,1)) if (occurs(e,k)) return k; return null; };
+const daysTo = k => Math.round((parse(k)-parse(today()))/864e5);
+const counts = () => S.events.filter(e=>e.count).map(e=>[e,next(e)]).filter(x=>x[1]).sort((a,b)=>a[1].localeCompare(b[1]));
+const yearPart = () => { const y = +today().slice(0,4), all = Math.round((new Date(y+1,0,1)-new Date(y,0,1))/864e5), left = daysTo(`${y}-12-31`); return {y,left,pct:Math.floor((all-left)/all*100)}; };
+const timeline = k => [...eventsOn(k).map(e=>[e.time,'event',e.id,e.title,e.repeat?REP[e.repeat]:'Lịch',false,'']), ...S.todos.filter(t=>t.date===k&&t.time).map(t=>[t.time,'todoform',t.id,t.text,'Việc cần làm',t.done,t.q==null?'':QUAD[t.q][1]])].sort((a,b)=>a[0].localeCompare(b[0]))
+  .map(([tm,a,id,n,sub,d,c])=>`<button class="row tl ${d?'did':''}" data-a="${a}" data-id="${esc(id)}"><b>${tm||'Cả ngày'}</b><i style="${c?`background:${c}`:''}"></i><span class="grow"><span>${esc(n)}</span><small>${sub}</small></span></button>`).join('');
+const quadItem = t => `<div class="qi"><button class="todo" data-a="todo" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="Xong: ${esc(t.text)}"><span class="tick">${I.tick}</span></button><button class="name" data-a="todoform" data-id="${esc(t.id)}">${esc(t.text)}${t.date!==today()||t.time?`<small>${t.date!==today()?short(t.date):''} ${t.time}</small>`:''}</button></div>`;
+function matrix(){
+  const l = S.todos.filter(t=>!t.done||t.date===today()).sort(rank), free = l.filter(t=>t.q==null);
+  return `${free.length?`<div class="free"><b>Chưa xếp ô</b><p class="muted">Chạm vào tên việc để chọn ô.</p>${free.map(quadItem).join('')}</div>`:''}<div class="quad">${QUAD.map(([n,c],i)=>`<section style="--q:${c}"><header><h3>${n}</h3><button data-a="addquad" data-n="${i}" aria-label="Thêm việc vào ô ${n}">${I.plus}</button></header>${l.filter(t=>t.q===i).map(quadItem).join('')||'<p class="muted">Trống</p>'}</section>`).join('')}</div>`;
+}
+const todoBox = k => todosOn(k).map(t=>`<div class="row"><button class="todo" data-a="todo" data-id="${esc(t.id)}" aria-pressed="${t.done}" aria-label="Xong: ${esc(t.text)}"><span class="tick">${I.tick}</span></button><button class="grow name" data-a="todoform" data-id="${esc(t.id)}">${esc(t.text)}${t.date<k||t.time||t.q!=null?`<small>${[t.q!=null?`<i class="qd" style="background:${QUAD[t.q][1]}"></i>${QUAD[t.q][0]}`:'',t.time,t.date<k?`từ ${short(t.date).toLowerCase()}`:''].filter(Boolean).join(', ')}</small>`:''}</button>${!t.done&&t.date<=today()&&k===today()?`<button class="link" data-a="later" data-id="${esc(t.id)}">Để mai</button>`:''}</div>`).join('') +
   `<form class="quick" data-k="${k}"><input name="text" maxlength="160" autocomplete="off" enterkeyhint="done" aria-label="Việc mới" placeholder="Thêm việc cần làm"><button class="btn alt">Thêm</button></form>`;
 const monthNav = () => `<div class="monthnav"><button class="icon" data-a="month" data-n="-1" aria-label="Tháng trước">${I.left}</button><h2>${monthName(month)}</h2><button class="icon" data-a="month" data-n="1" aria-label="Tháng sau">${I.right}</button></div>`;
 const gear = `<button class="icon" data-a="settings" aria-label="Cài đặt">${I.gear}</button>`;
@@ -172,15 +189,18 @@ const V = {
   today(){
     const k = today(), h = new Date().getHours(), hi = h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
     const n = S.habits.filter(x=>done(x.id,k)).length, spent = sum(S.tx.filter(t=>t.date===k),'out');
-    const up = []; for (let i=0;i<4;i++) { const d = add(k,i); eventsOn(d).forEach(e=>up.push(eventRow(e,d))); }
+    const cd = counts(), yr = yearPart(), up = []; for (let i=1;i<4;i++) { const d = add(k,i); eventsOn(d).forEach(e=>up.push(eventRow(e,d))); }
     return header(hi+(S.name?`, ${esc(S.name)}`:''), long(k)) +
     `<section class="card"><div class="head"><h2>Hôm nay bạn thấy sao?</h2></div>${moodPick(k)}</section>
-    <section class="card"><div class="head"><h2>Việc cần làm</h2></div>${todoBox(k)}</section>
+    <section class="card"><div class="head"><h2>Việc cần làm</h2><button class="link" data-a="matrix">${S.matrix?'Xem danh sách':'Xem 4 ô'}</button></div>${S.matrix?matrix():todoBox(k)}</section>
     <section class="card"><div class="head"><h2>Thói quen</h2>${S.habits.length?`<span class="muted">${n}/${S.habits.length} xong</span>`:''}</div>
     ${S.habits.map(x=>`<button class="row" data-a="habit" data-id="${esc(x.id)}" data-k="${k}" aria-pressed="${done(x.id,k)}"><span class="emo" aria-hidden="true">${esc(x.emoji)}</span><span class="grow">${esc(x.name)}</span><span class="tick">${I.tick}</span></button>`).join('')||`<p class="empty">Chưa có thói quen nào.</p><button class="btn alt" data-a="habitform">Thêm thói quen</button>`}${S.habits.length?`<div class="bar"><i style="width:${monthRate()}%"></i></div><p class="muted">Tháng này đã hoàn thành ${monthRate()}%</p>`:''}</section>
     <section class="card"><div class="head"><h2>Đã chi hôm nay</h2>${eye()}</div><p class="big">${cash(spent)}</p><button class="btn" style="margin-top:12px" data-a="tx">Ghi khoản chi</button></section>
-    <section class="card"><div class="head"><h2>Hôm nay và 3 ngày tới</h2><button class="link" data-a="event">Thêm</button></div>${up.join('')||'<p class="empty">Không có lịch nào sắp tới.</p>'}</section>
-    <section class="card"><div class="head"><h2>Nhật ký</h2></div>${has(S.days[k])?`<p class="quote">${preview(S.days[k])}</p>`:''}<button class="btn alt" data-a="write">${S.days[k]?.text?'Viết tiếp hôm nay':'Viết vài dòng'}</button></section>`;
+    <section class="card"><div class="head"><h2>Lịch hôm nay</h2><button class="link" data-a="event">Thêm</button></div>${timeline(k)||'<p class="empty">Hôm nay chưa có lịch.</p>'}${up.length?`<h3 class="sub">3 ngày tới</h3>${up.join('')}`:''}</section>
+    <section class="card"><div class="head"><h2>Đếm ngược</h2><button class="link" data-a="countnew">Thêm</button></div>${cd.map(([e,d])=>{ const n = daysTo(d); return `<button class="row" data-a="event" data-id="${esc(e.id)}"><span class="grow">${esc(e.title)}<small>${parse(d).toLocaleDateString('vi-VN')}</small></span><span class="left">${n?`<b>${n}</b> ngày nữa`:'<b>Hôm nay</b>'}</span></button>`; }).join('')||'<p class="empty">Thêm một ngày bạn đang mong chờ.</p>'}
+    <div class="bar"><i style="width:${yr.pct}%"></i></div><p class="muted">Năm ${yr.y} đã qua ${yr.pct}%, còn ${yr.left} ngày.</p></section>
+    <section class="card"><div class="head"><h2>Nhật ký</h2></div>${has(S.days[k])?`<p class="quote">${preview(S.days[k])}</p>`:''}<button class="btn alt" data-a="write">${S.days[k]?.text?'Viết tiếp hôm nay':'Viết vài dòng'}</button></section>
+    <section class="card"><div class="head"><h2>Hình nền màn hình khoá</h2></div><p class="muted" style="margin-bottom:12px">Đưa lịch và việc cần làm ra màn hình khoá.</p><button class="btn alt" data-a="wall">Tạo hình nền</button></section>`;
   },
   habits(){
     const t = today(), mon = add(t, -((parse(t).getDay()+6)%7) + week*7), days = WD.map((_,i)=>add(mon,i));
@@ -208,7 +228,7 @@ const V = {
     const cells = Array.from({length:n},(_,i)=>{ const k = add(first,i), m = S.days[k]?.mood, ev = eventsOn(k).length + S.todos.filter(t=>t.date===k&&!t.done).length; return `<button data-a="day" data-k="${k}" class="${k===today()?'now':''} ${wrote(k)?'ink':''}" aria-pressed="${k===day}" aria-label="${long(k)}${wrote(k)?', đã viết':''}${ev?`, ${ev} mục`:''}"><u>${i+1}</u><em>${m!=null?MOODS[m][0]:''}${ev?'<i class="dot"></i>':''}</em></button>`; }).join('');
     const d = S.days[day], sp = sum(S.tx.filter(t=>t.date===day),'out'), hb = S.habits.filter(x=>done(x.id,day)).length;
     return header('Lịch') + monthNav() + `<section class="card" style="padding:10px"><div class="cal">${WD.map(w=>`<span>${w}</span>`).join('')}${'<i></i>'.repeat(off)}${cells}</div></section>
-    <section class="card"><div class="head"><h2>${long(day)}</h2></div>${eventsOn(day).map(e=>eventRow(e)).join('')||'<p class="empty">Chưa có lịch cho ngày này.</p>'}
+    <section class="card"><div class="head"><h2>${long(day)}</h2></div>${timeline(day)||'<p class="empty">Chưa có lịch cho ngày này.</p>'}
     <h2 style="margin:14px 0 4px">Việc cần làm</h2>${todoBox(day)}
     <p class="muted" style="margin:14px 0 12px">Đã chi ${cash(sp)}. Xong ${hb} thói quen.${d?.mood!=null?` Cảm xúc: ${MOODS[d.mood][1].toLowerCase()}.`:''}</p>
     <button class="btn" data-a="event">Thêm lịch</button></section>
@@ -251,20 +271,21 @@ const F = {
     <label>Ghi chú<input name="note" maxlength="120" value="${esc(t.note)}" placeholder="Ví dụ: cà phê với bạn"></label><label>Ngày<input type="date" name="date" required value="${t.date}"></label>${foot('tx',id)}`,
     f => { const amount = digits(f.amount); if (!amount) { toast('Nhập số tiền lớn hơn 0.'); return false; } put('tx',id,{amount,type:f.type,cat:f.cat||'khac',note:f.note.trim(),date:f.date}); });
   },
-  event(id){
-    const e = S.events.find(x=>x.id===id) || {title:'',date:tab==='cal'?day:today(),time:'',repeat:''};
-    sheet(id?'Sửa lịch':'Thêm lịch', `<label>Nội dung<input name="title" required maxlength="120" value="${esc(e.title)}" placeholder="Ví dụ: sinh nhật mẹ" autofocus></label><label>Ngày<input type="date" name="date" required value="${e.date}"></label><label>Giờ (không bắt buộc)<input type="time" name="time" value="${e.time}"></label><fieldset><legend>Lặp lại</legend>${chips('repeat',[['','Không'],['month','Hằng tháng'],['year','Hằng năm']],e.repeat)}</fieldset>${foot('events',id)}`,
-    f => { if (!f.title.trim()) return false; put('events',id,{title:f.title.trim(),date:f.date,time:f.time,repeat:f.repeat}); });
+  event(id,count){
+    const e = S.events.find(x=>x.id===id) || {title:'',date:tab==='cal'?day:today(),time:'',repeat:'',count:!!count};
+    sheet(id?'Sửa lịch':'Thêm lịch', `<label>Nội dung<input name="title" required maxlength="120" value="${esc(e.title)}" placeholder="Ví dụ: sinh nhật mẹ" autofocus></label><label>Ngày<input type="date" name="date" required value="${e.date}"></label><label>Giờ (không bắt buộc)<input type="time" name="time" value="${e.time}"></label><fieldset><legend>Lặp lại</legend>${chips('repeat',[['','Không'],['month','Hằng tháng'],['year','Hằng năm']],e.repeat)}</fieldset><label class="check"><input type="checkbox" name="count" ${e.count?'checked':''}>Đếm ngược tới ngày này</label>${foot('events',id)}`,
+    f => { if (!f.title.trim()) return false; put('events',id,{title:f.title.trim(),date:f.date,time:f.time,repeat:f.repeat,count:!!f.count}); });
   },
   habitform(id){
     const h = S.habits.find(x=>x.id===id) || {name:'',emoji:'🌱'};
     sheet(id?'Sửa thói quen':'Thêm thói quen', `<label>Tên thói quen<input name="name" required maxlength="60" value="${esc(h.name)}" placeholder="Ví dụ: đi bộ 20 phút" autofocus></label><fieldset><legend>Biểu tượng</legend>${chips('emoji',[...new Set([...EMO,h.emoji])].map(e=>[e,esc(e)]),h.emoji)}</fieldset>${foot('habits',id)}`,
     f => { if (!f.name.trim()) return false; put('habits',id,{name:f.name.trim(),emoji:f.emoji,...(id?{}:{start:today()})}); });
   },
-  todoform(id){
-    const t = S.todos.find(x=>x.id===id); if (!t) return;
-    sheet('Sửa việc', `<label>Việc cần làm<input name="text" required maxlength="160" value="${esc(t.text)}"></label><label>Ngày<input type="date" name="date" required value="${t.date}"></label>${foot('todos',id)}`,
-    f => { if (!f.text.trim()) return false; put('todos',id,{text:f.text.trim(),date:f.date}); });
+  todoform(id,q){
+    const t = S.todos.find(x=>x.id===id) || {text:'',date:today(),time:'',q:q??null};
+    sheet(id?'Sửa việc':'Thêm việc', `<label>Việc cần làm<input name="text" required maxlength="160" value="${esc(t.text)}" ${id?'':'autofocus'}></label><fieldset><legend>Xếp vào ô</legend>${chips('q',[...QUAD.map(([n,c],i)=>[String(i),`<i class="qd" style="background:${c}"></i>${n}`]),['','Chưa xếp']],t.q==null?'':String(t.q))}</fieldset>
+    <div class="two"><label>Ngày<input type="date" name="date" required value="${t.date}"></label><label>Giờ<input type="time" name="time" value="${t.time}"></label></div>${foot('todos',id)}`,
+    f => { if (!f.text.trim()) return false; put('todos',id,{text:f.text.trim(),date:f.date,time:f.time,q:f.q===''?null:+f.q,...(id?{}:{done:false})}); });
   },
   bookform(id){
     const b = book(id) || {name:'',color:'lam',paper:'line'};
@@ -324,7 +345,9 @@ const A = {
   habit(d){ const l = S.log[d.k]||[]; S.log[d.k] = l.includes(d.id) ? l.filter(x=>x!==d.id) : [...l,d.id]; save(); render(); },
   todo(d){ const t = S.todos.find(x=>x.id===d.id); t.done = !t.done; if (t.done && t.date<today()) t.date = today(); save(); render(); },
   later(d){ S.todos.find(x=>x.id===d.id).date = add(today(),1); save(); render(); toast('Đã chuyển sang ngày mai.'); },
-  todoform(d){ F.todoform(d.id); },
+  todoform(d){ F.todoform(d.id); }, addquad(d){ F.todoform(undefined,+d.n); }, countnew(){ F.event(undefined,true); },
+  matrix(){ S.matrix = !S.matrix; save(); render(); },
+  wall(){ openWall(); }, wallphoto(){ pickPhoto(); }, wallplain(){ wallPhoto = null; drawWall(); }, wallsave(){ saveWall(); },
   eye(){ showMoney = !showMoney; render(); },
   month(d){ month=shiftMonth(month,+d.n); if (tab==='cal') day = month===today().slice(0,7) ? today() : month+'-01'; render(); },
   week(d){ week=Math.min(0,week+ +d.n); render(); },
@@ -339,7 +362,7 @@ const A = {
   wipe(){ if (!confirm('Xoá toàn bộ thói quen, việc cần làm, chi tiêu, sổ, nhật ký và lịch? Không thể hoàn tác.')) return; S=clean({}); save(); $('#sheet').close(); render(true); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) A[b.dataset.a](b.dataset); else if (e.target.id==='sheet') e.target.close(); });
-document.addEventListener('submit', e => { if (!e.target.matches('.quick')) return; e.preventDefault(); const text = e.target.elements.text.value.trim(); if (!text) return; S.todos.push({id:uid(),text,date:e.target.dataset.k,done:false}); save(); render(); $('.quick input').focus(); });
+document.addEventListener('submit', e => { if (!e.target.matches('.quick')) return; e.preventDefault(); const text = e.target.elements.text.value.trim(); if (!text) return; S.todos.push({id:uid(),text,date:e.target.dataset.k,done:false,q:null,time:''}); save(); render(); $('.quick input').focus(); });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id==='ptext') written(t);
@@ -361,6 +384,60 @@ document.addEventListener('click', e => { // chạm vào ô ☐ để tích
   const c = t.selectionStart, i = t.value.lastIndexOf('\n',c-1)+1, m = {'☐':'☑','☑':'☐'}[t.value[i]]; if (!m || c>i+2) return;
   t.setRangeText(m,i,i+1,'preserve'); written(t);
 });
+/* Hình nền màn hình khoá: vẽ bằng canvas ngay trên máy, không gửi đi đâu */
+let wallPhoto = null, wallFile = null, wallRun = 0;
+function openWall(){
+  const w = S.wall, ck = (n,l) => `<label class="check"><input type="checkbox" name="${n}" ${w[n]?'checked':''}>${l}</label>`;
+  list('Hình nền màn hình khoá', `<div id="wall"><canvas id="wc" role="img" aria-label="Xem trước hình nền"></canvas><p class="muted" id="wnote" aria-live="polite"></p>
+  <button type="button" class="btn" data-a="wallsave">Lưu ảnh</button><p class="muted" style="margin:10px 0 16px">Lưu vào Ảnh, rồi đặt làm hình nền màn hình khoá. Khi việc thay đổi, bạn tạo lại ảnh mới. Ai cầm máy cũng đọc được những gì có trên ảnh.</p>
+  <fieldset><legend>Nền</legend>${chips('style',Object.entries(WALLS).map(([k,[n,c]])=>[k,`<i class="qd" style="background:${c}"></i>${n}`]),w.style)}<div class="two" style="margin:10px 0 0"><button type="button" class="btn alt" data-a="wallphoto">Dùng ảnh của mình</button><button type="button" class="btn alt" id="wplain" data-a="wallplain" hidden>Bỏ ảnh</button></div></fieldset>
+  <fieldset><legend>Việc cần làm</legend>${chips('tasks',[['list','Danh sách'],['quad','4 ô'],['none','Không hiện']],w.tasks)}</fieldset><fieldset><legend>Hiện thêm</legend>${ck('month','Lịch tháng')}${ck('count','Đếm ngược')}${ck('year','Tiến độ năm')}</fieldset></div>`);
+  drawWall();
+}
+function pickPhoto(){ const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => { const f = i.files[0]; if (!f) return; const m = new Image(), u = URL.createObjectURL(f); m.onload = () => { wallPhoto = m; drawWall(); URL.revokeObjectURL(u); }; m.onerror = () => { URL.revokeObjectURL(u); toast('Không mở được ảnh này.'); }; m.src = u; }; i.click(); }
+async function drawWall(){
+  const cv = $('#wc'); if (!cv) return; const run = ++wallRun; wallFile = null;
+  await Promise.all(['600 20px Lora','400 12px "Be Vietnam Pro"','600 12px "Be Vietnam Pro"'].map(f=>document.fonts.load(f,'Aạữ'))).catch(()=>{});
+  if (run!==wallRun || !cv.isConnected) return;
+  const phone = Math.min(screen.width,screen.height)<=480, r = Math.max(2,devicePixelRatio||1), sw = phone?Math.min(screen.width,screen.height):393, sh = phone?Math.max(screen.width,screen.height):852, scale = phone?r:3;
+  cv.width = Math.round(sw*scale); cv.height = Math.round(sh*scale);
+  const c = cv.getContext('2d'), w = 390, u = cv.width/w, h = cv.height/u, o = S.wall; c.scale(u,u);
+  let [,bg,panel,ink,mut] = WALLS[o.style];
+  if (wallPhoto) { const k = Math.max(w/wallPhoto.naturalWidth,h/wallPhoto.naturalHeight), a = wallPhoto.naturalWidth*k, b = wallPhoto.naturalHeight*k; c.drawImage(wallPhoto,(w-a)/2,(h-b)/2,a,b); c.fillStyle = '#0003'; c.fillRect(0,0,w,h); panel = '#17130fcc'; ink = '#fff'; mut = '#d9d0c6'; }
+  else { c.fillStyle = bg; c.fillRect(0,0,w,h); }
+  const UI = '"Be Vietnam Pro",sans-serif', X = 20, IW = w-40, end = h*.87; let y = h*.34;
+  const text = (t,x,yy,size,{b=400,col=ink,al='left',max=0,f=UI}={}) => { c.font = `${b} ${size}px ${f}`; c.fillStyle = col; c.textAlign = al; if (max && c.measureText(t).width>max) { const a = [...t]; while (a.length && c.measureText(a.join('')+'…').width>max) a.pop(); t = a.join('').trimEnd()+'…'; } c.fillText(t,x,yy); };
+  const box = (x,yy,bw,bh) => { c.fillStyle = panel; c.beginPath(); c.roundRect(x,yy,bw,bh,14); c.fill(); };
+  const ring = (x,yy,col) => { c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); c.arc(x,yy,4.6,0,7); c.stroke(); };
+  const t = today();
+  if (o.year) { const q = yearPart(); box(X,y,IW,46); text(`Năm ${q.y}`,X+14,y+19,12.5,{b:600}); text(`còn ${q.left} ngày`,X+IW-14,y+19,11.5,{al:'right',col:mut}); c.fillStyle = mut+'55'; c.beginPath(); c.roundRect(X+14,y+29,IW-28,6,3); c.fill(); c.fillStyle = '#e9ad3c'; c.beginPath(); c.roundRect(X+14,y+29,Math.max(6,(IW-28)*q.pct/100),6,3); c.fill(); y += 54; }
+  const cd = o.count ? counts().slice(0,2) : [];
+  if (cd.length) { box(X,y,IW,14+cd.length*21); cd.forEach(([e,d],i)=>{ const n = daysTo(d); text(e.title,X+14,y+22+i*21,12.5,{max:IW-120}); text(n?`${n} ngày nữa`:'Hôm nay',X+IW-14,y+22+i*21,12.5,{b:600,al:'right'}); }); y += 22+cd.length*21; }
+  if (o.month) {
+    const f = t.slice(0,8)+'01', off = (parse(f).getDay()+6)%7, n = lastDay(t), rows = Math.ceil((off+n)/7), bh = 50+rows*23, cw = (IW-20)/7; box(X,y,IW,bh);
+    text(monthName(t.slice(0,7)),X+14,y+21,15,{b:600,f:'Lora,serif'}); WD.forEach((d,i)=>text(d,X+10+cw*(i+.5),y+38,10,{al:'center',col:mut}));
+    for (let i=0;i<n;i++) { const k = add(f,i), p = off+i, cx = X+10+cw*(p%7+.5), cy = y+56+Math.floor(p/7)*23, now = k===t; if (now) { c.fillStyle = '#e9ad3c'; c.beginPath(); c.arc(cx,cy-4,10.5,0,7); c.fill(); } text(String(i+1),cx,cy,12,{al:'center',b:now?600:400,col:now?'#33230a':k<t?mut:ink}); if (!now && (eventsOn(k).length || S.todos.some(x=>x.date===k&&!x.done))) { c.fillStyle = '#e07a4a'; c.beginPath(); c.arc(cx,cy+5,1.8,0,7); c.fill(); } }
+    y += bh+8;
+  }
+  const all = openTodos(), room = end-y, note = [], when = q => q.date<t ? 'trễ' : q.date===t ? q.time : `${+q.date.slice(8)}/${+q.date.slice(5,7)}`;
+  const item = (q,x,yy,bw,size) => { ring(x+5,yy-4,q.q==null?mut:QUAD[q.q][1]); const d = when(q); if (d) text(d,x+bw,yy,size-1.5,{al:'right',col:mut}); text(q.text,x+15,yy,size,{max:bw-19-(d?c.measureText(d).width+8:0)}); };
+  if (o.tasks!=='none' && room<56) note.push('Không đủ chỗ cho việc cần làm. Hãy tắt bớt phần khác.');
+  else if (o.tasks==='list') { const l = all.filter(q=>q.date<=add(t,7)), m = Math.min(l.length,Math.floor((room-34)/21)), more = l.length-m, bh = 34+Math.max(1,m)*21; box(X,y,IW,bh); text('Việc cần làm',X+14,y+21,13,{b:600}); if (more) text(`và ${more} việc nữa`,X+IW-14,y+21,11,{al:'right',col:mut}); if (!m) text('Không còn việc nào.',X+14,y+43,12.5,{col:mut}); l.slice(0,m).forEach((q,i)=>item(q,X+14,y+43+i*21,IW-28,12.5)); }
+  else if (o.tasks==='quad') {
+    const bh = Math.min(130,(room-8)/2), bw = (IW-8)/2, m = Math.floor((bh-28)/18);
+    if (m<1) note.push('Không đủ chỗ cho 4 ô. Hãy tắt bớt phần khác.');
+    else QUAD.forEach(([n,col],i)=>{ const x = X+(i%2)*(bw+8), yy = y+Math.floor(i/2)*(bh+8), l = all.filter(q=>q.q===i); box(x,yy,bw,bh); c.fillStyle = col; c.beginPath(); c.arc(x+15,yy+14,4,0,7); c.fill(); text(n,x+24,yy+18,11.5,{b:600,max:bw-50}); text(String(l.length),x+bw-12,yy+18,11.5,{al:'right',col:mut}); l.slice(0,m).forEach((q,j)=>item(q,x+10,yy+36+j*18,bw-22,11.5)); });
+    const free = all.filter(q=>q.q==null).length; if (free) note.push(`${free} việc chưa xếp ô nên không có trên ảnh.`);
+  }
+  $('#wnote').textContent = note.join(' '); $('#wplain').hidden = !wallPhoto;
+  cv.toBlob(b => { if (b && run===wallRun) wallFile = new File([b],`hinh-nen-${t}.png`,{type:'image/png'}); },'image/png');
+}
+async function saveWall(){
+  if (!wallFile) return toast('Ảnh đang được tạo, bạn thử lại nhé.');
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files:[wallFile]})) { try { await navigator.share({files:[wallFile]}); return; } catch (e) { if (e.name==='AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(wallFile); a.download = wallFile.name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+document.addEventListener('change', e => { if (!e.target.closest('#wall')) return; const f = new FormData(e.target.form); S.wall = {style:f.get('style'),tasks:f.get('tasks'),year:f.has('year'),month:f.has('month'),count:f.has('count')}; if (e.target.name==='style') wallPhoto = null; save(); drawWall(); });
 /* Kéo nhãn dán và vuốt để lật trang */
 let drag = null, swipe = null, moved = false;
 document.addEventListener('pointerdown', e => {

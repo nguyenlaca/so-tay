@@ -14,6 +14,10 @@ Web cá nhân gộp các cuốn sổ ghi chép, việc cần làm, thói quen, c
 - iPhone: mở bằng Safari, bấm Chia sẻ, chọn **Thêm vào MH chính**.
 - Android: mở bằng Chrome, bấm menu ⋮, chọn **Thêm vào màn hình chính**.
 
+## Hình nền màn hình khoá
+
+Vào **Hôm nay → Tạo hình nền → Lưu ảnh**, rồi đặt ảnh đó làm hình nền trong Cài đặt của điện thoại. Trang web không thể tự đổi hình nền, nên khi việc thay đổi thì tạo lại ảnh mới.
+
 ## Dữ liệu
 
 Dữ liệu chỉ lưu trong trình duyệt trên máy của bạn, không gửi lên GitHub hay máy chủ nào. Các máy không tự đồng bộ với nhau. Xoá dữ liệu trình duyệt là mất dữ liệu, nên hãy vào Cài đặt để tải file sao lưu thường xuyên. Đừng đưa file sao lưu lên repository công khai.
